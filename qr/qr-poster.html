@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><title>QR – איזו קבוצה אני?</title>
+<style>
+  @page { size: A4; margin: 0; }
+  body { margin: 0; font-family: Rubik, "Segoe UI", Arial, sans-serif; }
+  .page { width: 210mm; height: 297mm; display: flex; flex-direction: column;
+          align-items: center; justify-content: center; gap: 10mm; text-align: center; }
+  h1 { font-size: 30mm; line-height: .95; margin: 0; font-weight: 900; }
+  p { font-size: 7mm; margin: 0; color: #333; }
+  img { width: 120mm; height: 120mm; image-rendering: pixelated; }
+  .dots { display: grid; grid-template-columns: repeat(10, 9mm); gap: 3mm; }
+  .dots span { width: 9mm; height: 9mm; border-radius: 50%; display: block;
+               -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .url { font-size: 4.5mm; color: #777; direction: ltr; }
+</style></head><body><div class="page">
+  <div class="dots"><span style="background:#E53935"></span><span style="background:#FB8C00"></span><span style="background:#FDD835"></span><span style="background:#B6D235"></span><span style="background:#2E9E48"></span><span style="background:#1B5E20"></span><span style="background:#13B5A6"></span><span style="background:#6CCBF5"></span><span style="background:#1E63D6"></span><span style="background:#1A237E"></span><span style="background:#7B1FA2"></span><span style="background:#B9A3E3"></span><span style="background:#F58BB4"></span><span style="background:#D81B60"></span><span style="background:#7B1E3A"></span><span style="background:#6D4C41"></span><span style="background:#DCC8A6"></span><span style="background:#9E9E9E"></span><span style="background:#000000"></span><span style="background:#9BE8C9"></span></div>
+  <h1>איזו קבוצה<br>אני?</h1>
+  <img src="qr-code.png" alt="QR">
+  <p>סרקו, כתבו את השם המלא שלכם וגלו את הקבוצה 🎵</p>
+  <p class="url">https://sa-hci.github.io/group-reveal/</p>
+</div></body></html>
