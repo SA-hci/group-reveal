@@ -3,8 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#111111">
-<title>איזו קבוצה אני?</title>
+<meta name="theme-color" content="#4b8fdc">
+<title>מראתון יגלה לך את קבוצתך!</title>
+<link rel="preload" as="image" href="assets/maraton-bg.jpg" media="(max-aspect-ratio: 3/5)">
+<link rel="preload" as="image" href="assets/maraton-bg-wide.jpg" media="(min-aspect-ratio: 3/5)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;900&display=swap" rel="stylesheet">
@@ -19,32 +21,60 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  /* ---------- ask screen ---------- */
+  /* ---------- ask screen: Maraton and his signs ---------- */
+  /* --h is the screen height measured once (so the phone keyboard doesn't squash the picture) */
+  :root { --h: 100dvh; --card: #e3b67c; --card-edge: #b8834a; --ink-dark: #1d1712; }
+  body { background: #4b8fdc; }
+  /* Full-screen picture, cropped to fit any screen.
+     Phones (tall screens): the 1:2 picture.  Anything wider (tablets, laptops,
+     phones on their side): the 2:1 picture, which has more landscape on both sides.
+     Maraton and the signs sit in the middle of both, so cropping keeps them. */
   #ask {
-    position: fixed; inset: 0; display: flex; flex-direction: column;
-    justify-content: center; padding: 32px 24px calc(32px + env(safe-area-inset-bottom));
-    gap: 28px; max-width: 520px; margin: 0 auto;
+    position: fixed; top: 0; left: 0; width: 100vw; height: var(--h);
+    background: url(assets/maraton-bg.jpg) center 38% / cover no-repeat;
   }
-  .dots { display: grid; grid-template-columns: repeat(10, 1fr); gap: 8px; }
-  .dots span {
-    aspect-ratio: 1; border-radius: 50%; box-shadow: inset 0 0 0 1px #ffffff33;
-    animation: pop .5s cubic-bezier(.3,1.6,.5,1) both;
+  @media (min-aspect-ratio: 3/5) {
+    #ask { background-image: url(assets/maraton-bg-wide.jpg); background-position: 50% 40%; }
   }
-  @keyframes pop { from { transform: scale(0); } to { transform: scale(1); } }
-  h1 { font-weight: 900; font-size: clamp(40px, 12vw, 64px); line-height: .95; letter-spacing: -.02em; }
-  .sub { color: #aaa; font-size: 18px; line-height: 1.4; }
-  form { display: flex; flex-direction: column; gap: 12px; }
+  form {
+    position: absolute; left: 16px; right: 16px;
+    margin: 0 auto; max-width: 440px;
+    bottom: calc(max(4%, 16px) + env(safe-area-inset-bottom));
+    display: flex; flex-direction: column; gap: 10px;
+    padding: 16px; border-radius: 18px;
+    background: var(--card);
+    border: 2px solid var(--card-edge);
+    box-shadow: 0 10px 30px #0005, inset 0 1px 0 #fff6;
+    animation: slideUp .7s .3s cubic-bezier(.2,1.2,.4,1) both;
+  }
+  /* rainbow stripe like Maraton's crown */
+  form::before {
+    content: ""; position: absolute; top: -2px; left: 22px; right: 22px; height: 6px;
+    border-radius: 0 0 6px 6px;
+    background: linear-gradient(90deg, #E53935, #FB8C00, #FDD835, #2E9E48, #1E63D6, #7B1FA2);
+  }
+  /* short wide screens (phone on its side, small laptop windows):
+     move the card to the left, over the meadow, so it doesn't cover the signs */
+  @media (min-aspect-ratio: 3/2) and (max-height: 560px) {
+    form { right: auto; left: 3vw; width: min(360px, 40vw); margin: 0;
+           bottom: 50%; transform: translateY(50%); animation: none; padding: 12px; gap: 8px; }
+    input, button.go { font-size: 18px; padding: 11px 14px; }
+  }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
+  .hint { color: var(--ink-dark); font-size: 15px; font-weight: 600; opacity: .75; padding: 4px 4px 0; }
   input {
-    font: inherit; font-size: 22px; padding: 18px 20px; border-radius: 16px;
-    border: 2px solid #333; background: #1c1c1c; color: #fff; outline: none;
+    font: inherit; font-size: 21px; padding: 15px 16px; border-radius: 12px;
+    border: 2px solid var(--ink-dark); background: #fffaf2; color: var(--ink-dark); outline: none;
   }
-  input:focus { border-color: #fff; }
+  input::placeholder { color: #9b8b78; }
+  input:focus { box-shadow: 0 0 0 4px #fff8; }
   button.go {
-    font: inherit; font-weight: 900; font-size: 22px; padding: 18px; border: 0;
-    border-radius: 16px; background: #fff; color: #111; cursor: pointer;
+    font: inherit; font-weight: 900; font-size: 21px; padding: 15px; border: 0;
+    border-radius: 12px; background: var(--ink-dark); color: #fff; cursor: pointer;
   }
   button.go:active { transform: scale(.98); }
-  .msg { min-height: 1.4em; color: #ff8a80; font-size: 16px; line-height: 1.4; }
+  .msg:empty { display: none; }
+  .msg { color: #8b0d0d; font-size: 15px; font-weight: 600; line-height: 1.35; padding: 0 4px; }
 
   /* ---------- reveal screen ---------- */
   #reveal {
@@ -87,13 +117,11 @@
 </head>
 <body>
 
-<main id="ask">
-  <div class="dots" id="dots" aria-hidden="true"></div>
-  <h1>איזו קבוצה<br>אני?</h1>
-  <p class="sub">כתבו את השם המלא שלכם (שם פרטי ושם משפחה) וגלו את המספר, הצבע והשיר של הקבוצה.</p>
+<main id="ask" role="img" aria-label="מראתון החמור ליד שלטים: מה שמך? מראתון יגלה לך את קבוצתך!">
   <form id="f" autocomplete="off">
+    <p class="hint">שם פרטי ושם משפחה</p>
     <input id="name" type="text" placeholder="השם המלא שלי" aria-label="שם מלא" enterkeyhint="go" autocapitalize="off" spellcheck="false">
-    <button class="go" type="submit">גלו את הקבוצה שלי</button>
+    <button class="go" type="submit">מראתון, גלה לי!</button>
     <p class="msg" id="msg" role="alert"></p>
   </form>
 </main>
@@ -144,9 +172,17 @@ const songFor = g => `songs/${String(g).padStart(2, "0")}.mp3`;
 const $ = id => document.getElementById(id);
 const audio = $("audio");
 
-// Coloured dots on the start screen
-$("dots").innerHTML = Object.values(COLORS)
-  .map(([, bg], i) => `<span style="background:${bg};animation-delay:${i * 30}ms"></span>`).join("");
+// Measure the screen height once (and again only if the phone is rotated),
+// so opening the keyboard doesn't shrink and shift the picture.
+let lastW = 0;
+const touch = matchMedia("(pointer: coarse)").matches;  // laptops: follow every window resize
+function setHeight() {
+  if (touch && innerWidth === lastW) return;
+  lastW = innerWidth;
+  document.documentElement.style.setProperty("--h", innerHeight + "px");
+}
+setHeight();
+addEventListener("resize", setHeight);
 
 // Same steps as normalize() in build.py — keep them in sync.
 function normalize(text) {
@@ -242,7 +278,7 @@ $("back").onclick = () => {
   audio.pause();
   localStorage.removeItem("myGroup");
   $("reveal").classList.remove("on");
-  document.querySelector('meta[name="theme-color"]').content = "#111111";
+  document.querySelector('meta[name="theme-color"]').content = "#4b8fdc";
   $("name").value = "";
 };
 

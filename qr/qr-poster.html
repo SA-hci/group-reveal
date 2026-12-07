@@ -1,21 +1,29 @@
 <!DOCTYPE html>
-<html lang="he" dir="rtl"><head><meta charset="utf-8"><title>QR – איזו קבוצה אני?</title>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><title>QR – מראתון יגלה לך את קבוצתך!</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;900&display=swap" rel="stylesheet">
 <style>
   @page { size: A4; margin: 0; }
-  body { margin: 0; font-family: Rubik, "Segoe UI", Arial, sans-serif; }
-  .page { width: 210mm; height: 297mm; display: flex; flex-direction: column;
-          align-items: center; justify-content: center; gap: 10mm; text-align: center; }
-  h1 { font-size: 30mm; line-height: .95; margin: 0; font-weight: 900; }
-  p { font-size: 7mm; margin: 0; color: #333; }
-  img { width: 120mm; height: 120mm; image-rendering: pixelated; }
-  .dots { display: grid; grid-template-columns: repeat(10, 9mm); gap: 3mm; }
-  .dots span { width: 9mm; height: 9mm; border-radius: 50%; display: block;
-               -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .url { font-size: 4.5mm; color: #777; direction: ltr; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; box-sizing: border-box; }
+  body { margin: 0; font-family: Rubik, "Segoe UI", Arial, sans-serif; color: #1d1712; }
+  .page { width: 210mm; height: 297mm; overflow: hidden; display: flex; flex-direction: column; background: #e3b67c; }
+  .photo { height: 193mm; width: 100%; object-fit: cover; object-position: center 29%; display: block; }
+  .stripe { height: 4mm; background: linear-gradient(90deg, #E53935, #FB8C00, #FDD835, #2E9E48, #1E63D6, #7B1FA2); }
+  .bottom { flex: 1; display: flex; align-items: center; gap: 10mm; padding: 0 14mm; }
+  .qr { width: 86mm; height: 86mm; background: #fff; padding: 3mm; border-radius: 5mm;
+         box-shadow: 0 1mm 4mm #0004; flex: none; }
+  .qr img { width: 100%; height: 100%; image-rendering: pixelated; display: block; }
+  h1 { font-size: 14mm; line-height: 1; margin: 0 0 5mm; font-weight: 900; }
+  p { font-size: 6.2mm; line-height: 1.35; margin: 0; font-weight: 600; }
+  .url { font-size: 3.6mm; color: #6b5236; direction: ltr; text-align: right; margin-top: 6mm; font-weight: 400; }
 </style></head><body><div class="page">
-  <div class="dots"><span style="background:#E53935"></span><span style="background:#FB8C00"></span><span style="background:#FDD835"></span><span style="background:#B6D235"></span><span style="background:#2E9E48"></span><span style="background:#1B5E20"></span><span style="background:#13B5A6"></span><span style="background:#6CCBF5"></span><span style="background:#1E63D6"></span><span style="background:#1A237E"></span><span style="background:#7B1FA2"></span><span style="background:#B9A3E3"></span><span style="background:#F58BB4"></span><span style="background:#D81B60"></span><span style="background:#7B1E3A"></span><span style="background:#6D4C41"></span><span style="background:#DCC8A6"></span><span style="background:#9E9E9E"></span><span style="background:#000000"></span><span style="background:#9BE8C9"></span></div>
-  <h1>איזו קבוצה<br>אני?</h1>
-  <img src="qr-code.png" alt="QR">
-  <p>סרקו, כתבו את השם המלא שלכם וגלו את הקבוצה 🎵</p>
-  <p class="url">https://sa-hci.github.io/group-reveal/</p>
+  <img class="photo" src="../assets/maraton-bg.jpg" alt="מראתון">
+  <div class="stripe"></div>
+  <div class="bottom">
+    <div class="qr"><img src="qr-code.png" alt="QR"></div>
+    <div>
+      <h1>סרקו אותי!</h1>
+      <p>כתבו את השם שלכם,<br>ומראתון יגלה לכם<br>את הקבוצה 🎵</p>
+      <p class="url">https://sa-hci.github.io/group-reveal/</p>
+    </div>
+  </div>
 </div></body></html>
