@@ -368,8 +368,14 @@ addEventListener('resize', layout);
 setInterval(() => { const d = new Date(); document.getElementById('clock').textContent = d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); }, 10000);
 
 const intro = document.getElementById('intro');
-document.getElementById('ride').onclick = () => { intro.hidden = true; mode = 'ready'; reset(); };
-document.getElementById('home').onclick = () => { localStorage.removeItem('myGroup'); location.href = 'index.html'; };
+// Faculty song: loops for as long as the game is open. Phones only allow sound after a tap,
+// so it starts from the "ride" button and pauses while the tab is in the background.
+const music = new Audio('songs/21.mp3');
+music.loop = true;
+const playMusic = () => { music.play().catch(() => {}); };
+document.getElementById('ride').onclick = () => { intro.hidden = true; mode = 'ready'; reset(); playMusic(); };
+document.getElementById('home').onclick = () => { music.pause(); localStorage.removeItem('myGroup'); location.href = 'index.html'; };
+document.addEventListener('visibilitychange', () => { if (document.hidden) music.pause(); else if (intro.hidden) playMusic(); });
 // keyboard: Enter / space on the welcome card starts the ride
 addEventListener('keydown', e => { if (!intro.hidden && (e.code === 'Enter' || e.code === 'Space')){ e.preventDefault(); e.stopImmediatePropagation(); document.getElementById('ride').click(); } }, true);
 function boot(){
