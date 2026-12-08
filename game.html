@@ -87,9 +87,10 @@
   @keyframes cardUp{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
   .land .card{max-width:520px;padding:18px 22px 16px}
   .land .card p{font-size:17px}.land .card p.big{font-size:20px}.land .card button{margin-top:12px;padding:11px}
-  #home{position:absolute;z-index:7;top:calc(12px + env(safe-area-inset-top));right:14px;font:600 14px "Rubik",system-ui;color:#fff;background:rgba(16,35,61,.45);
+  .topbtns{position:absolute;z-index:9;top:calc(12px + env(safe-area-inset-top));right:14px;display:flex;gap:8px;direction:rtl}
+  .topbtns button{font:600 14px "Rubik",system-ui;color:#fff;background:rgba(16,35,61,.45);
         border:0;border-radius:999px;padding:7px 14px;cursor:pointer;direction:rtl}
-  .land #home{top:10px;right:auto;left:50%;transform:translateX(-50%)}
+  .land .topbtns{top:10px;right:auto;left:50%;transform:translateX(-50%)}
   .hud{padding-top:52px!important}
   .land .hud{padding-top:14px!important}
 </style>
@@ -118,7 +119,10 @@
           </div>
         </div>
         <div class="home"></div>
-        <button id="home" type="button">→ חזרה</button>
+        <div class="topbtns">
+          <button id="home" type="button">→ חזרה</button>
+          <button id="mute" type="button" aria-pressed="false">🔊 השתקה</button>
+        </div>
         <section id="intro" role="dialog" aria-label="ברוכים הבאים">
           <div class="card">
             <p class="big">למרצים ומרצות אמנם אין קבוצות...</p>
@@ -376,6 +380,16 @@ const playMusic = () => { music.play().catch(() => {}); };
 document.getElementById('ride').onclick = () => { intro.hidden = true; mode = 'ready'; reset(); playMusic(); };
 document.getElementById('home').onclick = () => { music.pause(); localStorage.removeItem('myGroup'); location.href = 'index.html'; };
 document.addEventListener('visibilitychange', () => { if (document.hidden) music.pause(); else if (intro.hidden) playMusic(); });
+// Mute button: remembered on this phone, so a returning player stays muted.
+const muteBtn = document.getElementById('mute');
+const setMuted = m => {
+  music.muted = m;
+  muteBtn.textContent = m ? '🔇 הפעלת מוזיקה' : '🔊 השתקה';
+  muteBtn.setAttribute('aria-pressed', m);
+  localStorage.setItem('maraton-muted', m ? '1' : '0');
+};
+setMuted(localStorage.getItem('maraton-muted') === '1');
+muteBtn.onclick = e => { e.currentTarget.blur(); setMuted(!music.muted); };
 // keyboard: Enter / space on the welcome card starts the ride
 addEventListener('keydown', e => { if (!intro.hidden && (e.code === 'Enter' || e.code === 'Space')){ e.preventDefault(); e.stopImmediatePropagation(); document.getElementById('ride').click(); } }, true);
 function boot(){
