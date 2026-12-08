@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#4f95e0">
+<title>מראתון – רכיבה על מר אתון</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%}
+  body{background:#eceef2;color:#222;font-family:system-ui,"Segoe UI",Arial,sans-serif;display:flex;flex-direction:column;align-items:center;overflow:hidden}
+
+  /* ---------- desk around the emulator ---------- */
+  .bar{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:12px 16px 4px;font-size:14px;color:#555}
+  .bar h1{font-size:17px;margin:0 8px 0 0;color:#222}
+  .bar button{font:600 14px system-ui;padding:7px 14px;border-radius:999px;border:1px solid #c9ccd3;background:#fff;cursor:pointer}
+  .bar button[aria-pressed="true"]{background:#222;color:#fff;border-color:#222}
+  .stage{flex:1;width:100%;display:flex;align-items:center;justify-content:center;min-height:0}
+  .scaler{transform-origin:center center}
+
+  /* ---------- the phone ---------- */
+  .phone{position:relative;width:390px;height:844px;border-radius:54px;background:#111;padding:12px;box-shadow:0 30px 60px rgba(0,0,0,.25),inset 0 0 0 2px #333}
+  .phone.land{width:844px;height:390px}
+  .screen{position:relative;width:100%;height:100%;border-radius:42px;overflow:hidden;background:#fff;display:flex;flex-direction:column;direction:ltr;user-select:none;-webkit-user-select:none;touch-action:none}
+  .island{position:absolute;top:11px;left:50%;width:120px;height:34px;margin-left:-60px;border-radius:20px;background:#000;z-index:5}
+  .land .island{top:50%;left:11px;width:34px;height:120px;margin:-60px 0 0}
+  .status{height:50px;display:flex;align-items:center;justify-content:space-between;padding:6px 30px 0;font:600 15px system-ui;color:#111}
+  .land .status{display:none}
+
+  /* everything sits on top of the full-screen scene */
+  .status{position:absolute;top:0;left:0;right:0;z-index:4;color:#10233d}
+  .hud{position:absolute;top:50px;left:0;right:0;z-index:3;display:flex;align-items:flex-start;justify-content:space-between;padding:8px 24px;direction:rtl;pointer-events:none;color:#fff;text-shadow:0 1px 0 rgba(16,35,61,.35)}
+  .title{font:900 24px/1 "Arial Black","Segoe UI",system-ui;letter-spacing:.02em}
+  .title small{display:block;font:600 12px system-ui;margin-top:5px;letter-spacing:0;opacity:.9}
+  .scores{font:800 16px/1.35 Consolas,"Courier New",monospace;text-align:left;direction:ltr}
+  .scores .hi{opacity:.75}
+  .scores .lvl{font:700 12px system-ui;opacity:.9}
+  .scores .blink{animation:blink .25s steps(1) 4}
+  @keyframes blink{50%{opacity:0}}
+  .land .hud{top:0;padding:14px 64px 0}
+  .land .title{font-size:18px}
+  .land .title small{display:none}
+
+  .play{position:absolute;inset:0}
+  .play canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .msg{position:absolute;left:50%;transform:translateX(-50%);top:34%;padding:12px 22px;border-radius:16px;background:rgba(16,35,61,.45);display:flex;white-space:nowrap;align-items:center;flex-direction:column;text-align:center;font:900 22px "Arial Black",system-ui;color:#fff;text-shadow:0 2px 0 rgba(16,35,61,.45);pointer-events:none;direction:rtl}
+  .land .msg{top:70px}
+  .msg small{font:600 14px system-ui;margin-top:6px}
+  .msg[hidden]{display:none}
+
+  /* ---------- the two circles: plain, opaque, light arrow ---------- */
+  .pad{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;align-items:center;justify-content:space-between;padding:0 36px 54px;pointer-events:none}
+  .land .pad{padding:0 40px 20px}
+  .btn{pointer-events:auto;width:112px;height:112px;border-radius:50%;background:#3a3f47;color:#f4f1ea;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:none}
+  .btn svg{width:46px;height:46px}
+  .btn.on{background:#4a505a}
+  .land .btn{width:88px;height:88px}
+  .land .btn svg{width:36px;height:36px}
+  .home{position:absolute;bottom:8px;left:50%;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:#3a2c1c;z-index:6}
+  .land .home{bottom:6px}
+
+  /* ---------- on a real phone: no frame, the page is the screen ---------- */
+  body.native{background:#fff}
+  body.native .bar{display:none}
+  body.native .stage{position:fixed;inset:0}
+  body.native .scaler{transform:none!important;width:100%;height:100%}
+  body.native .phone{width:100%!important;height:100%!important;border-radius:0;padding:0;box-shadow:none;background:#fff}
+  body.native .screen{border-radius:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+  body.native .island,body.native .status,body.native .home{display:none}
+  body.native .phone:not(.land) .hud{padding-top:14px}
+
+  /* ---------- faculty welcome (over the game, which plays itself behind it) ---------- */
+  body, .msg, .title { font-family: "Rubik", system-ui, "Segoe UI", Arial, sans-serif; }
+  #intro{position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(16,35,61,.28);direction:rtl}
+  #intro[hidden]{display:none}
+  .card{position:relative;max-width:420px;width:100%;padding:26px 22px 20px;border-radius:20px;background:#e3b67c;border:2px solid #b8834a;color:#1d1712;text-align:center;
+        box-shadow:0 14px 36px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.4);animation:cardUp .7s cubic-bezier(.2,1.2,.4,1)}
+  .card::before{content:"";position:absolute;top:-2px;left:22px;right:22px;height:6px;border-radius:0 0 6px 6px;background:linear-gradient(90deg,#E53935,#FB8C00,#FDD835,#2E9E48,#1E63D6,#7B1FA2)}
+  .card p{font-size:19px;line-height:1.45;font-weight:600;margin:0}
+  .card p.big{font-size:23px;font-weight:900}
+  .card p + p{margin-top:6px}
+  .card button{margin-top:18px;width:100%;font:900 20px "Rubik",system-ui;padding:14px;border:0;border-radius:12px;background:#1d1712;color:#fff;cursor:pointer}
+  .card .how{font-size:14px;font-weight:600;opacity:.7;margin-top:10px}
+  @keyframes cardUp{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+  .land .card{max-width:520px;padding:18px 22px 16px}
+  .land .card p{font-size:17px}.land .card p.big{font-size:20px}.land .card button{margin-top:12px;padding:11px}
+  #home{position:absolute;z-index:7;top:calc(12px + env(safe-area-inset-top));right:14px;font:600 14px "Rubik",system-ui;color:#fff;background:rgba(16,35,61,.45);
+        border:0;border-radius:999px;padding:7px 14px;cursor:pointer;direction:rtl}
+  .land #home{top:10px;right:auto;left:50%;transform:translateX(-50%)}
+  .hud{padding-top:52px!important}
+  .land .hud{padding-top:14px!important}
+</style>
+</head>
+<body class="native">
+<div class="stage">
+  <div class="scaler" id="scaler">
+    <div class="phone" id="phone">
+      <div class="screen" id="screen">
+        <div class="island"></div>
+        <div class="status"><span id="clock">9:41</span><span>▂▄▆ ▮</span></div>
+        <div class="hud">
+          <div class="title">מראתון<small>קפצו מעל המכשולים, התכופפו מתחת לעפים</small></div>
+          <div class="scores"><div class="hi">HI <span id="hi">00000</span></div><div id="score">00000</div><div class="lvl" id="lvl"></div></div>
+        </div>
+        <div class="play" id="play">
+          <canvas id="game"></canvas>
+          <div class="msg" id="msg"></div>
+        </div>
+        <div class="pad">
+          <div class="btn duck" id="bDuck" role="button" aria-label="התכופפות">
+            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 8v28M12 26l12 12 12-12"/></svg>
+          </div>
+          <div class="btn jump" id="bJump" role="button" aria-label="קפיצה">
+            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 40V12M12 22l12-12 12 12"/></svg>
+          </div>
+        </div>
+        <div class="home"></div>
+        <button id="home" type="button">→ חזרה</button>
+        <section id="intro" role="dialog" aria-label="ברוכים הבאים">
+          <div class="card">
+            <p class="big">למרצים ומרצות אמנם אין קבוצות...</p>
+            <p>אבל עדיין מוזמנים להשתתף!</p>
+            <p>בינתיים, מוזמנים לרכב על מר אתון</p>
+            <p class="big">חג שמח (:</p>
+            <button id="ride" type="button">לרכוב על מר אתון!</button>
+            <p class="how">עיגול שמאלי – התכופפות · עיגול ימני – קפיצה</p>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="game/sprites/sprites.js"></script>
+<script src="game/scene.js"></script>
+<script>
+/* ============ sprites (game/sprites: copied from trial-line/sprites, see README) ============ */
+const S = window.SPRITES, IMG = {};
+let loaded = 0;
+for (const n of Object.keys(S)){
+  const im = new Image(); im.src = `game/sprites/${n}.png`;
+  im.onload = () => { if (++loaded === Object.keys(S).length) boot(); };
+  IMG[n] = im;
+}
+function drawClip(ctx, n, i, x, groundY){
+  const m = S[n]; i = ((i % m.n) + m.n) % m.n;
+  ctx.drawImage(IMG[n], i*m.w, 0, m.w, m.h, Math.round(x), Math.round(groundY - m.foot), m.w, m.h);
+}
+function drawClipBox(ctx, n, i, x, groundY){
+  const m = S[n], b = m.boxes[i];
+  ctx.drawImage(IMG[n], i*m.w, 0, m.w, m.h, Math.round(x), Math.round(groundY - b[3]), m.w, m.h);
+}
+function drawObst(ctx, n, i, x, y, k){
+  const m = S[n]; i = ((i % m.n) + m.n) % m.n;
+  ctx.drawImage(IMG[n], i*m.w, 0, m.w, m.h, Math.round(x), Math.round(y), m.w*k, m.h*k);
+}
+function shadow(ctx, cx, cy, rx){
+  ctx.fillStyle = 'rgba(60,35,10,.18)'; ctx.beginPath(); ctx.ellipse(cx, cy, rx, Math.max(2, rx*.09), 0, 0, Math.PI*2); ctx.fill();
+}
+function groundLine(ctx, w, y, scroll){
+  ctx.fillStyle = '#7a7a7a'; ctx.fillRect(0, y, w, 1.5);
+  ctx.fillStyle = '#b5b5b5';
+  for (let i = 0; i < w/14; i++){ const x = ((i*53 - scroll) % w + w) % w; ctx.fillRect(Math.round(x), y + 4 + (i*7)%6, 2 + (i%3), 1.5); }
+}
+
+/* ============ game rules (same numbers as the desktop demo) ============ */
+const JUMP_UP = [2,3,4,5,6,7,8,9,10], JUMP_DOWN = [11,12,13,14,15,16,17];
+const OVER_LOOP = 8, FPS = 10;
+const OBFPS = {dreidel:14, 'warrior-fly':14, sufganiya:12, menorah:8, 'oil-jug':10, warrior:4};
+const PHYS = {v0:11, g:.5, lead:8, lead0:10, speed0:6, speedMax:14.5, accel:.0026};
+// difficulty 0..1 grows with the speed: faster, closer obstacles, more flyers, pairs of ground obstacles
+const level = () => (G.speed - PHYS.speed0) / (PHYS.speedMax - PHYS.speed0);
+const scene = makeScene();
+const OBK = .36;
+let DX = 30;                                              // landscape: moved clear of the camera notch
+
+const cv = document.getElementById('game'), ctx = cv.getContext('2d');
+const scoreEl = document.getElementById('score'), hiEl = document.getElementById('hi'), msgEl = document.getElementById('msg');
+let VW = 600, VH = 330, GROUND = 300, scale = 1;          // world units (same as the desktop canvas)
+let G, mode = 'attract';                                  // attract = demo plays itself until the first tap
+let hi = +localStorage.getItem('maraton-hi') || 0;            // best score on this phone
+
+function fit(){
+  const r = {width: cv.clientWidth, height: cv.clientHeight}, dpr = Math.min(3, devicePixelRatio || 1);   // layout size (not the emulator's zoom)
+  const land = phone.classList.contains('land');
+  const reserve = land ? 118 : 200;                       // the circles sit on the path, under the running line
+  const need = 300;                                       // a jump needs ~290 world units above the ground
+  scale = Math.min(r.width / 600, (r.height - reserve) / need);
+  DX = land && !native ? 30 + 46 / scale : 30;
+  VW = r.width / scale; VH = r.height / scale; GROUND = VH - (reserve / scale) - 22;
+  cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+  ctx.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
+  ctx.imageSmoothingQuality = 'high';
+}
+function reset(){
+  G = {speed:PHYS.speed0, dist:0, h:0, vy:0, duck:false, over:false, overF:0, obs:[], next:VW*.9, score:0, t:0};
+}
+function donkeyBox(){
+  if (G.duck && G.h === 0){ const m = S.duck, b = m.boxes[0]; return {x0:DX+b[0]+40, x1:DX+b[2]-12, y0:GROUND-m.foot+b[1]+14, y1:GROUND-4}; }
+  const m = S.run;
+  return {x0:DX+40, x1:DX+m.w-10, y0:GROUND-m.foot+18-G.h, y1:GROUND-6-G.h};
+}
+function obstBox(o){
+  const m = S[o.kind], w = m.w*OBK, h = m.h*OBK, ix = o.kind === 'dreidel' ? .27 : .15;
+  return {x0:o.x+w*ix, x1:o.x+w*(1-ix), y0:o.y+h*.15, y1:o.y+h*.9};
+}
+function spawn(){
+  const L = level();
+  const ground = ['menorah','sufganiya','dreidel','warrior'], air = ['warrior-fly','oil-jug'];
+  const pFly = G.dist < 1500 ? 0 : .2 + L * .2;
+  const kind = Math.random() < pFly ? air[Math.floor(Math.random()*2)] : ground[Math.floor(Math.random()*(G.dist < 1500 ? 3 : 4))];
+  const m = S[kind], fly = m.align !== 'bottom';
+  const duckTop = GROUND - S.duck.foot + S.duck.boxes[0][1];
+  const v = fly ? 1.25 + .35*L : (L > .35 && (kind === 'sufganiya' || kind === 'dreidel') && Math.random() < .25 + .4*L) ? 1.15 + .45*L*Math.random() : 1;
+  G.obs.push({kind, x:(VW + 10)*v, y: fly ? duckTop - m.h*OBK + 6 : GROUND - m.h*OBK + 2, fly, f:0, v});
+  // later on: a second small obstacle right behind the first (one long jump clears both)
+  let extra = 0;
+  if (!fly && v === 1 && kind !== 'warrior' && L > .3 && Math.random() < L * .5){
+    // a group: 2 (later sometimes 3) small obstacles close together, one long jump clears them all
+    let x = VW + 10 + m.w*OBK*.62;
+    const n = L > .65 && Math.random() < .5 ? 2 : 1;
+    for (let j = 0; j < n; j++){
+      const k2 = Math.random() < .5 ? 'sufganiya' : 'dreidel', m2 = S[k2];
+      G.obs.push({kind:k2, x, y:GROUND - m2.h*OBK + 2, fly:false, f:3*j + 3, v:1});
+      extra += m2.w*OBK*.62; x += m2.w*OBK*.62;
+    }
+  }
+  // gap: always jumpable (one jump's length), but the spare room shrinks as the game speeds up
+  let tight = false;                                    // bursts: several in a row, just room to land and jump again
+  if (G.burst > 0){ G.burst--; tight = true; }
+  else if (L > .2 && Math.random() < .1 + .35*L){ G.burst = 1 + Math.floor(Math.random()*(1 + L*3)); tight = true; }
+  G.next = G.speed*(2*PHYS.v0/PHYS.g) + extra + (tight ? 70 + Math.random()*40 : (230 - 150*L) + Math.random()*(420 - 300*L));
+}
+function jumpNow(){ if (!G.over && G.h === 0){ G.vy = -PHYS.v0; G.h = .01; buzz(12); } }
+function buzz(ms){ if (mode === 'play' && navigator.vibrate) navigator.vibrate(ms); }
+
+function step(){
+  G.t++;
+  if (G.over){ G.overF += FPS/60; if (mode === 'attract' && G.overF > S.over.n + 18) reset(); return; }
+  if (mode === 'ready') return;
+  G.speed = Math.min(PHYS.speedMax, G.speed + PHYS.accel); G.dist += G.speed;
+  const sc = Math.floor(G.dist/12);
+  if (mode === 'play' && Math.floor(sc/100) > Math.floor(G.score/100)){        // every 100: the score blinks
+    scoreEl.classList.remove('blink'); void scoreEl.offsetWidth; scoreEl.classList.add('blink');
+  }
+  G.score = sc;
+  if (mode === 'attract'){                                // the same autopilot as the desktop demo
+    G.duck = false;
+    const dRight = DX + S.run.w - 10, nx = G.obs.find(o => obstBox(o).x1 > DX + 40);
+    if (nx){
+      const gap = obstBox(nx).x0 - dRight;
+      if (nx.fly) G.duck = gap < 60*nx.v;
+      else if (gap < G.speed*nx.v*PHYS.lead + PHYS.lead0 && gap > -10) jumpNow();
+    }
+  } else G.duck = held.duck;
+  if (G.h > 0){ G.vy += PHYS.g*(G.duck ? 3 : 1); G.h -= G.vy; if (G.h <= 0){ G.h = 0; G.vy = 0; } }
+  G.next -= G.speed; if (G.next <= 0) spawn();
+  for (const o of G.obs){ o.x -= G.speed*(o.v || 1); o.f += (OBFPS[o.kind]||FPS)*(o.v || 1)/60; }
+  G.obs = G.obs.filter(o => o.x > -200);
+  const d = donkeyBox();
+  for (const o of G.obs){
+    const b = obstBox(o);
+    if (d.x0 < b.x1 && d.x1 > b.x0 && d.y0 < b.y1 && d.y1 > b.y0){
+      G.over = true; G.overF = 0; G.obs = G.obs.filter(q => q !== o);
+      if (mode === 'play'){
+        buzz([40, 40, 80]);
+        if (G.score > hi){ hi = G.score; localStorage.setItem('maraton-hi', hi); }
+      }
+      break;
+    }
+  }
+}
+function draw(){
+  scene.draw(ctx, VW, VH, GROUND, G.dist, G.t / 60);
+  for (const o of G.obs){
+    const m = S[o.kind];
+    if (o.fly || o.kind === 'dreidel') shadow(ctx, o.x + m.w*OBK/2, GROUND, m.w*OBK*.3);
+    drawObst(ctx, o.kind, Math.floor(o.f), o.x, o.y, OBK);
+  }
+  if (G.over){
+    const m = S.over.n, f = Math.floor(G.overF), i = f < m ? f : OVER_LOOP + (f - m) % (m - OVER_LOOP);
+    drawClip(ctx, 'over', i, DX - 20, GROUND);
+  } else if (mode === 'ready'){
+    shadow(ctx, DX + S.run.w/2, GROUND, 46);
+    drawClip(ctx, 'idle', [0,1,2,3,4,3,2,1][Math.floor(G.t/6) % 8], DX + 3, GROUND);
+  } else if (G.h > 0){
+    const up = G.vy < 0, list = up ? JUMP_UP : JUMP_DOWN;
+    const p = up ? 1 - (-G.vy)/PHYS.v0 : Math.min(1, G.vy/PHYS.v0);
+    shadow(ctx, DX + S.run.w/2, GROUND, Math.max(18, 50 - G.h*.2));
+    drawClipBox(ctx, 'jump', list[Math.min(list.length-1, Math.floor(p*list.length))], DX - 14, GROUND - G.h);
+  } else if (G.duck){
+    shadow(ctx, DX + 90, GROUND, 62); drawClip(ctx, 'duck', Math.floor(G.dist/14), DX - 14, GROUND);
+  } else {
+    shadow(ctx, DX + S.run.w/2, GROUND, 50); drawClip(ctx, 'run', Math.floor(G.dist/11), DX, GROUND);
+  }
+  scene.front(ctx, VW, VH, GROUND, G.dist);
+  scoreEl.textContent = String(G.score).padStart(5, '0');
+  document.getElementById('lvl').textContent = mode === 'play' && !G.over ? 'מהירות ' + (1 + Math.floor(level()*9)) + '/10' : '';
+  hiEl.textContent = String(hi).padStart(5, '0');
+  // message over the play area
+  let html = '';
+  if (!intro.hidden) html = '';                          // the welcome card is up
+  else if (mode === 'attract') html = 'לחצו ⬆ כדי לשחק<small>⬇ התכופפות · ⬆ קפיצה</small>';
+  else if (mode === 'ready') html = 'מוכנים?<small>⬆ קפיצה מתחילה את הריצה</small>';
+  else if (G.over) html = 'GAME OVER<small>' + (G.overF > 8 ? '⬆ לחיצה – עוד סיבוב' : '&nbsp;') + '</small>';
+  if (msgEl.dataset.h !== html){ msgEl.innerHTML = html; msgEl.dataset.h = html; msgEl.hidden = !html; }
+}
+
+/* ============ the two circles ============ */
+const held = {duck:false};
+const bJump = document.getElementById('bJump'), bDuck = document.getElementById('bDuck');
+function pressJump(){
+  if (!intro.hidden) return;
+  bJump.classList.add('on');
+  if (mode === 'attract'){ mode = 'ready'; reset(); return; }
+  if (mode === 'ready'){ mode = 'play'; jumpNow(); return; }
+  if (G.over){ if (G.overF > 8){ reset(); mode = 'play'; } return; }
+  jumpNow();
+}
+function releaseJump(){ bJump.classList.remove('on'); }
+function pressDuck(){
+  if (!intro.hidden) return;
+  bDuck.classList.add('on'); held.duck = true;
+  if (mode === 'attract'){ mode = 'ready'; reset(); }
+  else if (mode === 'play' && !G.over) buzz(8);
+}
+function releaseDuck(){ bDuck.classList.remove('on'); held.duck = false; }
+function bindHold(el, down, up){
+  el.addEventListener('pointerdown', e => { e.preventDefault(); el.setPointerCapture?.(e.pointerId); down(); });
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(ev, up);
+  el.addEventListener('contextmenu', e => e.preventDefault());
+}
+bindHold(bJump, pressJump, releaseJump);
+bindHold(bDuck, pressDuck, releaseDuck);
+addEventListener('keydown', e => {
+  if (e.repeat) return;
+  if (e.code === 'Space' || e.code === 'ArrowUp'){ e.preventDefault(); pressJump(); }
+  if (e.code === 'ArrowDown'){ e.preventDefault(); pressDuck(); }
+});
+addEventListener('keyup', e => {
+  if (e.code === 'Space' || e.code === 'ArrowUp') releaseJump();
+  if (e.code === 'ArrowDown') releaseDuck();
+});
+
+/* ============ the emulator frame ============ */
+const phone = document.getElementById('phone'), scaler = document.getElementById('scaler');
+const native = true;
+if (native) document.body.classList.add('native');
+function setOrientation(land){
+  phone.classList.toggle('land', land);
+  document.getElementById('bPort').setAttribute('aria-pressed', !land);
+  document.getElementById('bLand').setAttribute('aria-pressed', land);
+  layout();
+}
+function layout(){
+  if (native){ phone.classList.toggle('land', innerWidth > innerHeight); }
+  else {
+    const st = document.querySelector('.stage').getBoundingClientRect();
+    const k = Math.min(1, (st.width - 24) / phone.offsetWidth, (st.height - 24) / phone.offsetHeight);
+    scaler.style.transform = `scale(${k})`;
+  }
+  fit();
+}
+addEventListener('resize', layout);
+setInterval(() => { const d = new Date(); document.getElementById('clock').textContent = d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); }, 10000);
+
+const intro = document.getElementById('intro');
+document.getElementById('ride').onclick = () => { intro.hidden = true; mode = 'ready'; reset(); };
+document.getElementById('home').onclick = () => { localStorage.removeItem('myGroup'); location.href = 'index.html'; };
+// keyboard: Enter / space on the welcome card starts the ride
+addEventListener('keydown', e => { if (!intro.hidden && (e.code === 'Enter' || e.code === 'Space')){ e.preventDefault(); e.stopImmediatePropagation(); document.getElementById('ride').click(); } }, true);
+function boot(){
+  layout(); reset();
+  let acc = 0, last = performance.now();
+  (function loop(now){
+    acc += Math.min(100, now - last); last = now;
+    while (acc >= 1000/60){ step(); acc -= 1000/60; }
+    draw(); requestAnimationFrame(loop);
+  })(last);
+  window.MOBILE = {G: () => G, mode: () => mode, setOrientation, step};
+}
+</script>
+</body>
+</html>
