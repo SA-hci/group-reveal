@@ -215,7 +215,7 @@ async function lookup(input) {
 
 // Attendance: the Google Sheet's web-app address (tools/attendance/README.md). Empty = off.
 // Only the hashed key is sent, never the typed name.
-const ATTEND_URL = "";
+const ATTEND_URL = "https://script.google.com/macros/s/AKfycbzZm4GGbPyIZ9Po0xNuhxL0Lz3asJj5M5WqJaABfD2Gy6sBsUGZ26N663bgHDU45jlO/exec";
 function reportAttendance(k) {
   if (!ATTEND_URL || !k) return;
   fetch(ATTEND_URL, { method: "POST", mode: "no-cors", keepalive: true,
