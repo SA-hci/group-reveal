@@ -198,14 +198,28 @@ async function hashKey(s) {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(SALT + "|" + s));
   return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("").slice(0, 16);
 }
+let lastKey = "";                        // hashed key of the last successful lookup (for attendance)
 async function lookup(input) {
   const digits = input.replace(/\D/g, "");
+  let k;
   if (digits.length >= 5 && digits.length === input.replace(/\s/g, "").length) {
-    return GROUP_KEYS[await hashKey("id:" + digits.replace(/^0+/, ""))];
+    k = await hashKey("id:" + digits.replace(/^0+/, ""));
+  } else {
+    const words = normalize(input);
+    if (words.length < 2) return "short";
+    k = await hashKey("n:" + [...words].sort().join(" "));
   }
-  const words = normalize(input);
-  if (words.length < 2) return "short";
-  return GROUP_KEYS[await hashKey("n:" + [...words].sort().join(" "))];
+  lastKey = k;
+  return GROUP_KEYS[k];
+}
+
+// Attendance: the Google Sheet's web-app address (tools/attendance/README.md). Empty = off.
+// Only the hashed key is sent, never the typed name.
+const ATTEND_URL = "";
+function reportAttendance(k) {
+  if (!ATTEND_URL || !k) return;
+  fetch(ATTEND_URL, { method: "POST", mode: "no-cors", keepalive: true,
+    headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ k }) }).catch(() => {});
 }
 
 // iOS only lets audio start from a tap: unlock the element synchronously
@@ -267,6 +281,7 @@ $("f").onsubmit = async e => {
     return;
   }
   $("name").blur();
+  reportAttendance(lastKey);
   if (g === "F") {                       // faculty: no group, they get the donkey game (game.html)
     audio.pause();
     localStorage.setItem("myGroup", JSON.stringify({ g: "F" }));

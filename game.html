@@ -271,6 +271,7 @@ function step(){
       G.over = true; G.overF = 0; G.obs = G.obs.filter(q => q !== o);
       if (mode === 'play'){
         buzz([40, 40, 80]);
+        gameOverSound();
         if (G.score > hi){ hi = G.score; localStorage.setItem('maraton-hi', hi); }
       }
       break;
@@ -321,7 +322,7 @@ function pressJump(){
   bJump.classList.add('on');
   if (mode === 'attract'){ mode = 'ready'; reset(); return; }
   if (mode === 'ready'){ mode = 'play'; jumpNow(); return; }
-  if (G.over){ if (G.overF > 8){ reset(); mode = 'play'; } return; }
+  if (G.over){ if (G.overF > 8){ reset(); mode = 'play'; restartMusic(); } return; }
   jumpNow();
 }
 function releaseJump(){ bJump.classList.remove('on'); }
@@ -377,9 +378,44 @@ const intro = document.getElementById('intro');
 const music = new Audio('songs/21.mp3');
 music.loop = true;
 const playMusic = () => { music.play().catch(() => {}); };
-document.getElementById('ride').onclick = () => { intro.hidden = true; mode = 'ready'; reset(); playMusic(); };
+document.getElementById('ride').onclick = () => { intro.hidden = true; mode = 'ready'; reset(); playMusic(); unlockSfx(); };
 document.getElementById('home').onclick = () => { music.pause(); localStorage.removeItem('myGroup'); location.href = 'index.html'; };
-document.addEventListener('visibilitychange', () => { if (document.hidden) music.pause(); else if (intro.hidden) playMusic(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) music.pause(); else if (intro.hidden && !G.over) playMusic(); });
+
+// Game over: the song stops, a short "wah-wah-wah-waaah" plays, and the song
+// starts again from the top when the player begins the next round.
+let sfx = null;
+function unlockSfx(){               // phones only allow sound after a tap: open the audio engine on "ride"
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  if (!sfx) sfx = new AC();
+  if (sfx.state === 'suspended') sfx.resume();
+}
+function gameOverSound(){
+  music.pause();
+  if (!sfx || music.muted) return;
+  const t0 = sfx.currentTime + .05;
+  const notes = [[392, 0, .3], [370, .32, .3], [349, .64, .3], [330, .96, .9]];   // G, F#, F, E (long)
+  for (const [f, at, len] of notes){
+    const o = sfx.createOscillator(), g = sfx.createGain();
+    o.type = 'square';
+    o.frequency.setValueAtTime(f, t0 + at);
+    if (len > .5){                  // wobble on the last note
+      const lfo = sfx.createOscillator(), lg = sfx.createGain();
+      lfo.frequency.value = 6; lg.gain.value = 8;
+      lfo.connect(lg).connect(o.frequency);
+      lfo.start(t0 + at); lfo.stop(t0 + at + len);
+      o.frequency.linearRampToValueAtTime(f * .94, t0 + at + len);
+    }
+    g.gain.setValueAtTime(0, t0 + at);
+    g.gain.linearRampToValueAtTime(.12, t0 + at + .02);
+    g.gain.setValueAtTime(.12, t0 + at + len - .08);
+    g.gain.linearRampToValueAtTime(0, t0 + at + len);
+    o.connect(g).connect(sfx.destination);
+    o.start(t0 + at); o.stop(t0 + at + len + .02);
+  }
+}
+function restartMusic(){ music.currentTime = 0; playMusic(); }
 // Mute button: remembered on this phone, so a returning player stays muted.
 const muteBtn = document.getElementById('mute');
 const setMuted = m => {
